@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeavyDuty CC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<div id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-block">
+      <div class="brand-mark">HD</div>
+      <h1>HeavyDuty <span>CC Checker</span></h1>
+      <p class="muted">Authorized Console</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-mode="login">Sign in</button>
+      <button class="tab" data-mode="register">Create account</button>
+    </div>
+    <form id="auth-form" autocomplete="on">
+      <label>Username<input id="au" type="text" minlength="3" required="" autocomplete="username"></label>
+      <label>Password<input id="ap" type="password" minlength="6" required="" autocomplete="current-password"></label>
+      <button class="btn primary block" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <p class="auth-note">For Enquiries ➔ <b>@HeavyDuty4</b> via Telegram</p>
+  </div>
+</div>
+
+<div id="app" class="shell hidden">
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="brand-mark sm">HD</div>
+      <div><strong>HeavyDuty</strong><small>CC Checker</small></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="gate">
+        <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v4h-7zM14 10h7v11h-7zM3 13h7v8H3z"></path></svg>Gate</button>
+      <button class="nav-item" data-view="stats">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Statistics</button>
+      <button class="nav-item" data-view="packages">
+        <svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l3-4h12l3 4"></path></svg>Credits</button>
+      <button class="nav-item" data-view="config">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Configuration</button>
+      <button class="nav-item admin-only" data-view="admin">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>Admin</button>
+    </nav>
+    <div class="rail-foot">
+      <a href="https://t.me/Heavyduty4" rel="noopener">@Heavyduty4</a>
+      <small>v1.0</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="view-title">Gate</h2>
+        <p id="view-sub" class="muted sm">Authorized Checks</p>
+      </div>
+      <div class="topbar-right">
+        <div class="credit-pill"><span class="dot"></span><b id="balance">0</b> credits</div>
+        <button class="btn primary" id="topup-btn">Top&nbsp;Up</button>
+        <button class="btn ghost icon" id="logout-btn" title="Sign out">
+          <svg viewBox="0 0 24 24"><path d="M15 12H3M9 6l-6 6 6 6M14 4h6v16h-6"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    
+    <section class="view active" id="view-gate">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Checker</h3><span class="badge" id="gate-badge">—</span></div>
+          <label class="field-label">Gate</label>
+          <select id="gate"></select>
+          <p class="hint" id="gate-hint">Select a gate.</p>
+          <p class="hint" id="gate-policy"></p>
+
+          <label class="field-label">Cards <span class="muted sm">(one per line · max 200)</span></label>
+          <textarea id="cards" spellcheck="false" placeholder="4242424242424242|12|2030|123"></textarea>
+
+          <div class="row gap">
+            <label class="btn ghost file-btn">Upload .txt<input id="file" type="file" accept=".txt" hidden=""></label>
+            <span class="pill" id="card-count">0 / 200</span>
+            <button class="btn ghost sm" id="clear-cards">Clear</button>
+          </div>
+
+          <label class="field-label">Optional - WooCommerce Stripe Site <span class="muted sm">(AUTH)</span></label>
+          <input id="extra-site" type="text" placeholder="store.com/my-account/add-payment-methods/">
+
+          <div class="row gap mt">
+            <button class="btn primary" id="start-btn">Start</button>
+            <button class="btn danger" id="stop-btn" disabled="">Stop</button>
+          </div>
+
+          <div class="progress"><div class="bar" id="bar"></div></div>
+          <div class="row between sm muted"><span id="progress-label">Idle</span><span id="progress-pct">0%</span></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Statistics</h3><span class="live-dot" id="live-ind"></span></div>
+          <div class="stat-grid">
+            <div class="stat ok"><span>APPROVED</span><b id="s-approved">0</b></div>
+            <div class="stat threes"><span>3DS</span><b id="s-threeds">0</b></div>
+            <div class="stat bad"><span>DECLINED</span><b id="s-declined">0</b></div>
+            <div class="stat warn"><span>ERRORS</span><b id="s-errors">0</b></div>
+            <div class="stat wide"><span>CHECKED</span><b id="s-checked">0</b></div>
+          </div>
+          <div class="panel-head mt"><h3>Results</h3>
+            <div class="row gap">
+              <button class="btn ghost sm" id="copy-hits">Copy hits</button>
+              <button class="btn ghost sm" id="dl-hits">Download</button>
+            </div>
+          </div>
+          <div class="results" id="results"><p class="empty">No results yet.</p></div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="view" id="view-proxy">
+      <div class="panel">
+        <div class="panel-head"><h3>Proxy Checker</h3><span class="badge" id="px-status">idle</span></div>
+        <p class="hint">Paste proxies (ip:port, user:pass@ip:port, or socks5://)</p>
+        <textarea id="proxies" class="mono" spellcheck="false" placeholder="38.1.2.3:8080
+user:pass@51.2.3.4:3128"></textarea>
+        <div class="row gap mt">
+          <select id="proxy-type">
+            <option value="http">HTTP / HTTPS</option>
+            <option value="socks4">SOCKS4</option>
+            <option value="socks5">SOCKS5</option>
+          </select>
+          <button class="btn primary" id="px-check">Check proxies</button>
+          <button class="btn ghost sm" id="px-clear">Clear</button>
+        </div>
+        <div class="progress"><div class="bar" id="px-bar"></div></div>
+        <div class="stat-grid mt" id="px-stats">
+          <div class="stat"><span>SUBMITTED</span><b id="px-sub">0</b></div>
+          <div class="stat"><span>LIVE</span><b id="px-live">0</b></div>
+          <div class="stat"><span>US</span><b id="px-us">0</b></div>
+          <div class="stat ok"><span>READY</span><b id="px-ready">0</b></div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="view" id="view-stats">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Statistics</h3></div>
+          <div class="stat-grid">
+            <div class="stat ok"><span>APPROVED</span><b id="l-approved">0</b></div>
+            <div class="stat threes"><span>3DS</span><b id="l-threeds">0</b></div>
+            <div class="stat bad"><span>DECLINED</span><b id="l-declined">0</b></div>
+            <div class="stat warn"><span>ERRORS</span><b id="l-errors">0</b></div>
+            <div class="stat wide"><span>CHECKED</span><b id="l-checked">0</b></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Credit history</h3></div>
+          <div class="results" id="tx-list"><p class="empty">No transactions.</p></div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="view" id="view-packages">
+      <div class="price-grid" id="price-grid"></div>
+      <div class="panel mt">
+        <p class="hint">Contact ➔<b>@HeavyDuty4</b> via Telegram for credit purchases and account balance assistance.</p>
+      </div>
+    </section>
+
+    
+    <section class="view" id="view-config">
+      <div class="panel">
+        <div class="panel-head"><h3>Network configuration</h3><span class="badge">admin</span></div>
+        <div class="kv"><span>WooCommerce endpoint</span><code>/my-account/add-payment-methods/</code></div>
+        <div class="kv"><span>Record limit</span><code>200 per batch (server enforced)</code></div>
+        <div class="kv"><span>Billing</span><code>1 credit per APPROVED or 3DS · refunded on DECLINED / ERROR</code></div>
+        <p class="hint">Contact <b>@HeavyDuty4</b> via Telegram for assistance.</p>
+      </div>
+    </section>
+
+    
+    <section class="view" id="view-admin">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Generate token</h3></div>
+          <label class="field-label">Package</label>
+          <select id="gen-package">
+            <option value="500">🟡500 credits ➔ $10.00</option>
+            <option value="750">🟡750 credits ➔ $15.00</option>
+            <option value="1000">🟡1000 credits ➔ $20.00</option>
+          </select>
+          <label class="field-label">Configuration note <span class="muted sm">(optional)</span></label>
+          <input id="gen-config" type="text" placeholder="AUTH - CHARGE 1">
+          <button class="btn primary block mt" id="gen-btn">Generate token</button>
+          <div class="token-out hidden" id="token-out">
+            <code id="token-value"></code>
+            <button class="btn ghost sm" id="copy-token">Copy</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Adjust balance</h3></div>
+          <label class="field-label">User</label>
+          <select id="adj-user"></select>
+          <label class="field-label">Amount <span class="muted sm">(+/-)</span></label>
+          <input id="adj-amount" type="number" value="500">
+          <button class="btn primary block mt" id="adj-btn">Apply</button>
+        </div>
+      </div>
+
+      <div class="panel mt">
+        <div class="panel-head"><h3>Token ledger</h3>
+          <div class="row gap">
+            <input id="tok-search" class="sm-input" placeholder="Search token / user">
+            <select id="tok-filter" class="sm-input">
+              <option value="">All statuses</option>
+              <option>AVAILABLE</option><option>ACTIVE</option>
+              <option>REDEEMED</option><option>EXHAUSTED</option>
+              <option>REVOKED</option><option>EXPIRED</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tok-table">
+            <thead><tr><th>Token</th><th>Credits</th><th>Account</th><th>Config</th><th>Created</th><th>Redeemed</th><th>Status</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<div class="modal" id="topup-modal">
+  <div class="modal-card">
+    <div class="modal-head"><h3>Credit Top-Up</h3><button class="x" data-close="">×</button></div>
+    <p class="modal-note">Contact ➔<b>@HeavyDuty4</b> For Your Balance Topup</p>
+    <label class="field-label">Token</label>
+    <input id="redeem-token" class="mono" placeholder="TOK-XXXXX-XXX" autocomplete="off">
+    <p class="hint" id="redeem-msg"></p>
+    <div class="row gap mt">
+      <button class="btn primary" id="redeem-btn">Redeem</button>
+      <button class="btn ghost" data-close="">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>
